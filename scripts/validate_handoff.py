@@ -145,6 +145,17 @@ AUTHORITY_SOURCES = {
 GRANT_BEARING_SOURCES = {"owner_grant", "delegated_grant"}
 # Owned by references/evidence-protocol.md.
 FINDING_STATES = {"open", "fixed", "disproved", "deferred", "blocked"}
+# Pass-level return reasons, owned by agents/README.md. Optional on a pass record;
+# checked only when present. Distinct from the cycle-level TERMINATION_REASONS.
+RETURN_REASONS = {
+    "complete",
+    "regression",
+    "conflict",
+    "mismatch",
+    "budget",
+    "blocked",
+    "missing_brief_field",
+}
 
 _TABLE_DELIM_RE = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 _UNESCAPED_PIPE_RE = re.compile(r"(?<!\\)\|")
@@ -822,6 +833,44 @@ def _pass_authority_provenance_errors(text: str) -> list[str]:
     return errors
 
 
+def _pass_return_reason_errors(text: str) -> list[str]:
+    """Validate the optional pass-level return reason and its deviations.
+
+    A record without `Return reason:` is unaffected. One that carries it must use
+    the closed vocabulary, agree with its execution status, and declare its
+    deviations (`- none` counts), because the return contract makes deviations
+    mandatory for any subordinate return.
+    """
+
+    entries = _pass_field_entries(text, "Return reason:")
+    if not entries:
+        return []
+
+    errors: list[str] = []
+    if len(entries) > 1:
+        errors.append("duplicate pass field: Return reason: (must appear at most once)")
+    reason = entries[0].strip().lower().replace("-", "_")
+    if reason not in RETURN_REASONS:
+        errors.append(f"invalid return reason: {entries[0].strip() or '(empty)'}")
+
+    execution = (_line_value(text, "Execution status:") or "").lower()
+    if reason == "complete" and execution == "skipped":
+        errors.append("return reason COMPLETE contradicts execution status SKIPPED")
+    if reason == "missing_brief_field" and execution != "skipped":
+        errors.append("return reason MISSING_BRIEF_FIELD requires execution status SKIPPED")
+
+    deviations = [
+        entry.strip().lstrip("-*+ ").strip()
+        for entry in _block_entries(text, "Declared deviations:")
+    ]
+    if not any(deviations):
+        errors.append(
+            "a pass with a return reason must list Declared deviations "
+            "(write `- none` when there are none)"
+        )
+    return errors
+
+
 def _pass_cycle_continuity_errors(text: str) -> list[str]:
     """Require durable finding continuity only for actual v0.4 cycle records."""
 
@@ -975,6 +1024,7 @@ def validate(text: str, *, kind: str = "auto") -> list[str]:
 
         errors.extend(_pass_cycle_continuity_errors(text))
         errors.extend(_pass_authority_provenance_errors(text))
+        errors.extend(_pass_return_reason_errors(text))
 
     if _PLACEHOLDER_RE.search(text):
         errors.append("template placeholders appear to remain unfilled")
