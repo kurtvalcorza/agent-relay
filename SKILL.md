@@ -2,7 +2,7 @@
 name: agent-relay
 description: Coordinate work across independent AI agents or agent sessions using automatic role routing, durable state, reproducible evidence, structured handoffs, review lenses, bounded authority, runtime-adapter contracts, and provenance-aware pass records. Use when building, reviewing, executing, verifying, integrating, resuming another agent's work, reconciling findings, handing work to an agent with different local tools or environments, or using repositories, issues, PRs, documents, experiments, or other shared artifacts as the coordination substrate.
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
   protocol: "agent-relay-v1"
   standard: "Agent Skills"
 ---

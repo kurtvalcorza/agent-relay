@@ -94,6 +94,22 @@ The executable surface is a fourth validated record kind in `scripts/validate_ha
 
 The limitation is recorded rather than concealed: these three defects were observed on one repository, in one orchestration pattern, with a single orchestrating agent. The requirements they motivated are structural and expected to generalize, but they have not been validated across multiple substrates or runtimes. Review of this revision is recorded on the pull request that introduced it; neither the drafting agent's summary nor a reviewer's is treated as evidence independent of the diffs and tests it cites.
 
+## v0.5.1 — subagent role prompts
+
+v0.5.1 packages the v0.5.0 delegation contract as three subagent definitions (`agents/`), so that a dispatching agent can open Builder, Executor and Reviewer passes without writing the role rules into every brief. The first version of the prompts was itself reviewed by the Reviewer prompt, run as a subordinate pass against that commit under a validated delegation brief. That review found nine defects. The most consequential were that a validator that could not run was reported as a missing brief field rather than a block, that quoting the validator's own errors could make the agent's record fail validation, and that the tests passed when the fail-closed instructions were removed. Six of the nine were reproduced by the dispatching agent before being fixed, and the reviewer's mutation probes were re-run against the fixed tests.
+
+The protocol change is small and additive: `Return reason:` and `Declared deviations:` are optional pass-record fields, checked only when present, so existing records stay valid. The pass-level return reason is deliberately separate from the cycle-level termination reason.
+
+The fixed prompts were then exercised once each on a throwaway repository with a planted bug:
+
+- **Builder:** under a valid brief, it fixed the bug and recorded a discriminating control, which the dispatching agent re-derived itself.
+- **Executor:** it re-ran the Builder's commit in a fresh clone and matched every expected output.
+- **Executor, invalid brief:** given an unfilled brief, it refused with `MISSING_BRIEF_FIELD`, ran nothing, and wrote a record that validates even though the validator's own errors quoted template placeholders.
+
+Every record passed `--kind pass`. The Builder also disclosed two deviations of its own: an intermediate commit whose message overstated its content, and a log it overwrote.
+
+The limitation is the same one v0.5.0 records: one Reviewer pass on a real repository and three toy passes, all on one platform, by one orchestrating agent.
+
 ## Agent attribution convention
 
 Agent Relay supports compact provenance footers for substantive durable agent-generated records.
