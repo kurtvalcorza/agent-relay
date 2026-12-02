@@ -347,6 +347,12 @@ agent-relay/
 │   ├── REVIEW.md
 │   ├── AGENT-PASS.md
 │   └── DELEGATION-BRIEF.md
+├── agents/
+│   ├── README.md
+│   │   Contract and install notes for the subagent role prompts.
+│   ├── relay-builder.md
+│   ├── relay-executor.md
+│   └── relay-reviewer.md
 ├── scripts/
 │   ├── infer_role.py
 │   └── validate_handoff.py
@@ -355,7 +361,8 @@ agent-relay/
     ├── test_infer_role.py
     ├── test_validate_handoff.py
     ├── test_protocol_v04.py
-    └── test_protocol_v05.py
+    ├── test_protocol_v05.py
+    └── test_subagent_roles.py
 ```
 
 ## Reference role router
