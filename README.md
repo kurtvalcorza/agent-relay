@@ -109,6 +109,8 @@ The design principle extends the v0.4 one:
 
 See [`references/orchestrated-delegation.md`](references/orchestrated-delegation.md).
 
+**v0.5.1** adds subagent role prompts for Builder, Executor and Reviewer in [`agents/`](agents/README.md). Each checks its brief with `validate_handoff.py --kind brief` and stops with a valid pass record when the check fails. It also adds two optional pass-record fields, `Return reason:` and `Declared deviations:`, which `--kind pass` validates when they are present. Records without them are unaffected.
+
 ## Automatic role routing
 
 Starting with **v0.2.0**, Agent Relay can infer the role needed from the task and live workflow state. v0.3.0 adds conservative Reviewer-lens inference.
@@ -481,7 +483,7 @@ Agent Relay aims to remain **agent-agnostic, tool-agnostic, role-based, evidence
 
 ## Version
 
-Current skill version: **0.5.0**  
+Current skill version: **0.5.1**  
 Protocol identifier: **`agent-relay-v1`**
 
 ## License
