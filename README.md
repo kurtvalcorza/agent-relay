@@ -1,5 +1,8 @@
 # Agent Relay
 
+> **Archived on 25 December 2026.** This public version (0.5.1) is no longer maintained and will not
+> receive updates. The code stays available under the MIT License, so you can still use, copy or fork it.
+
 **Agent Relay** is an agent-agnostic coordination skill for handing work between independent AI agents or agent sessions using automatic role routing, durable state, reproducible evidence, structured handoffs, review lenses, bounded decision authority, runtime-adapter contracts, and provenance-aware pass records.
 
 It is designed for workflows where different agents have different strengths or environments—for example, one agent builds, another reviews, another has local GPU/Docker access, and a fourth integrates the result.
